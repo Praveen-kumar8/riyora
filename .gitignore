@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.edge-test/
+.qa/
+mobile-home.png
