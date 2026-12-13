@@ -34,6 +34,10 @@ npm run dev
 
 Open `http://localhost:4173`. Run `npm test` for the date tests and `npm run build` to verify deployable source assets. There is no compilation step. For deployment, serve `index.html`, `src/`, and `public/` over HTTPS, mapping `public/sw.js` to `/sw.js`, `public/manifest.webmanifest` to `/manifest.webmanifest`, and `public/assets/` to `/assets/`. Configure your host to return `index.html` at `/`. No environment variables or credentials are needed.
 
+## GitHub Pages
+
+The Pages workflow in `.github/workflows/pages.yml` tests and packages the app whenever `main` is pushed. In the repository's **Settings → Pages**, choose **GitHub Actions** as the build source. The workflow publishes the `dist/` package, which supports a repository URL such as `https://USERNAME.github.io/riyora/`. No server is required for Pages.
+
 ## Data and privacy limits
 
 Trackers and history persist in browser `localStorage`. The PIN only hides private trackers in the interface; it does **not** encrypt them. Browser users, extensions, or anyone with device storage access can read them. Do not enter sensitive cycle or medical data until encrypted storage is implemented. Private trackers are excluded from the default backup and public dashboard. The cycle mode currently behaves as a private elapsed tracker; period end dates, interval estimates, and a separate protected store are outstanding.
