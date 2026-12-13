@@ -1,65 +1,60 @@
 # RIYORA
 
-RIYORA is a local-first, installable web application built from the supplied product specifications. The supplied logo is copied unchanged to `public/assets/riyora-logo.png`.
+**Every day matters.** RIYORA is a mobile-friendly date and habit tracker that runs in the browser and can be added to a phone's home screen.
 
-## Architecture and phase plan
+[Open the app](https://praveen-kumar8.github.io/riyora/) · [Deployment status](https://github.com/Praveen-kumar8/riyora/actions/workflows/pages.yml)
 
-| Phase | Modules | State |
-| --- | --- | --- |
-| 1A | Date engine, persistent tracker store, design system, automated date tests | Implemented |
-| 1B | Onboarding, tracker CRUD, search/filter/sort, history, dashboard, calendar, date calculator, backup | Implemented with limits below |
-| 1C | Reliable background reminders, encrypted private cycle store, secure PIN/biometrics, full recurrence and habit schedules, accessibility/device QA | Outstanding |
-| 2 | Account/sync, vault, expenses, family, widgets | Deferred |
-| 3 | AI/OCR, integrations, business features | Deferred |
+## What it does
 
-The stack is dependency-free browser ES modules plus a small Node HTTP server. This substitutes for the specification's proposed Flutter stack because Flutter/Dart is not installed in this environment. The app can be installed as a PWA and works offline after its first successful load. It is not an Android/iOS native release.
+- Track elapsed time, countdowns, expiry dates, recurring events, durations, and habits.
+- View upcoming dates on a dashboard and calendar; search, filter, and sort trackers.
+- Log events, review history, and calculate the number of days between dates.
+- Export and import a JSON backup. The app stores data locally in each browser.
+- Reopen the installed web app offline after its first successful load.
 
-## Repository
+RIYORA is a **progressive web app (PWA)**, not a native Android or iOS app. Open the live link in a mobile browser and use that browser's **Add to Home Screen** option to install a shortcut.
 
-- `src/dates.js`: calendar date calculations, recurrence, status and streaks
-- `src/store.js`: local persistence and JSON backup/import
-- `src/main.js`: screens, actions and reminder inbox
-- `src/style.css`: responsive Rose & Ivory theme
-- `public/sw.js`: offline cache
-- `tests/`: automated date tests
-- `server.js`: local server with restrictive browser headers
+## Run locally
 
-## Run
-
-Install Node.js 20 or later. In this directory:
+Install Node.js 20 or newer, then run:
 
 ```sh
 npm run dev
 ```
 
-Open `http://localhost:4173`. Run `npm test` for the date tests and `npm run build` to verify deployable source assets. There is no compilation step. For deployment, serve `index.html`, `src/`, and `public/` over HTTPS, mapping `public/sw.js` to `/sw.js`, `public/manifest.webmanifest` to `/manifest.webmanifest`, and `public/assets/` to `/assets/`. Configure your host to return `index.html` at `/`. No environment variables or credentials are needed.
+Open <http://localhost:4173>. No account, API key, or environment variables are required.
 
-## GitHub Pages
+```sh
+npm test       # Date and storage tests
+npm run build  # Verify assets and create the static dist/ package
+```
 
-The Pages workflow in `.github/workflows/pages.yml` tests and packages the app whenever `main` is pushed. In the repository's **Settings → Pages**, choose **GitHub Actions** as the build source. The workflow publishes the `dist/` package, which supports a repository URL such as `https://USERNAME.github.io/riyora/`. No server is required for Pages.
+The browser app uses plain JavaScript ES modules and CSS. `server.js` is a small local development server; GitHub Pages serves the static `dist/` package.
 
-## Data and privacy limits
+## Deployment
 
-Trackers and history persist in browser `localStorage`. The PIN only hides private trackers in the interface; it does **not** encrypt them. Browser users, extensions, or anyone with device storage access can read them. Do not enter sensitive cycle or medical data until encrypted storage is implemented. Private trackers are excluded from the default backup and public dashboard. The cycle mode currently behaves as a private elapsed tracker; period end dates, interval estimates, and a separate protected store are outstanding.
+Pushes to `main` run the [GitHub Pages workflow](.github/workflows/pages.yml). It runs the tests, builds `dist/`, and publishes the site at <https://praveen-kumar8.github.io/riyora/>. In repository **Settings → Pages**, the build source should be **GitHub Actions**.
 
-Reminders create a local inbox entry when the app is opened or running. Browser notifications require permission and an open app. Background delivery, quiet hours, snooze, milestone reminders, and mobile OS notification integration are outstanding. Browser storage can be cleared by the user or browser; export backups regularly. Import merges by UUID and does not overwrite existing tracker IDs.
+## Data and privacy
 
-## Acceptance mapping
+Tracker data is saved in the browser's `localStorage` on each device. There is no account or cross-device sync. Clearing browser storage can erase data, so export backups regularly. Private trackers are excluded from the default backup.
 
-| Requirement | Verification |
+**Do not store sensitive medical or cycle information yet.** The current PIN hides private trackers in the interface but does not encrypt their stored data. The cycle mode is currently a private elapsed tracker, not a full cycle prediction feature.
+
+Reminders are checked while the app is open. Background or mobile OS notifications are not implemented, so the app should not be relied on for critical reminders.
+
+## Current scope
+
+The core tracker, calendar, history, backup, and responsive interface are implemented. Secure encrypted storage, reliable background reminders, account sync, and native app store releases remain future work. Automated tests and phone-size browser checks have passed; real-device testing is still needed.
+
+## Project layout
+
+| Path | Purpose |
 | --- | --- |
-| Calendar day arithmetic, leap years, month ends, due states, recurrence, streak | `npm test` |
-| Source assets and syntax | `npm run build`, `node --check src/main.js` |
-| Mobile tracker creation and log on insecure LAN HTTP | `node scripts/smoke-mobile.js` passed in headless Edge |
-| Mobile screen overflow at 320, 375 and 430 px with enlarged text | `node scripts/capture-mobile.js` passed in headless Edge |
-| CRUD, restart persistence, undo, backup, screen readers | Additional manual device QA required |
-| Offline reopen | Manual browser QA required after first online load |
-| Real-device notifications, secure private data, accessibility, Android/iOS builds | Outstanding |
+| `src/` | Interface, date calculations, and local data store |
+| `public/` | PWA manifest, service worker, and logo |
+| `tests/` | Automated date and storage tests |
+| `scripts/` | Build verification and development QA tools |
+| `.github/workflows/pages.yml` | Automated GitHub Pages deployment |
 
-## Launch decisions
-
-The owner must approve platform and hosting, authentication, privacy/retention policy, pricing, app store accounts, trademark/domain clearance, Segoe UI licensing, final icon export, and whether cloud wellness sync will be offered. No cloud services or analytics are configured.
-
-## Mobile QA note
-
-The headless Edge scripts require a browser debugging endpoint on port 9223; they are development tools, not part of the deployed app. Visual screenshots are saved in `.qa/`. The responsive calendar uses compact event markers on phones and a full event agenda beneath the grid. Back navigation, tracker creation, and event logging were checked on phone-sized browser emulation. This evidence does not replace testing on real Android devices.
+No license has been added to this repository. All rights remain with the copyright holder unless a license is provided.
